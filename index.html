@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteo TESORITOS</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    background: radial-gradient(circle at center, #fefce8 0%, #fde68a 100%);
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* Nombre del negocio animado */
+  #negocio {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 900;
+    color: #f59e0b;
+    text-shadow: 0 0 10px #fcd34d, 0 0 20px #fbbf24, 0 0 30px #f97316;
+    animation: brillo 2s infinite alternate;
+    margin-bottom: 20px;
+  }
+
+  @keyframes brillo {
+    0% { text-shadow: 0 0 5px #fcd34d, 0 0 10px #fbbf24, 0 0 15px #f97316; color: #f59e0b; }
+    50% { text-shadow: 0 0 15px #fde68a, 0 0 25px #fcd34d, 0 0 35px #fbbf24; color: #f59e0b; }
+    100% { text-shadow: 0 0 5px #fcd34d, 0 0 10px #fbbf24, 0 0 15px #f97316; color: #f59e0b; }
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: #1e3a8a;
+    margin-bottom: 40px;
+    text-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  }
+
+  #box {
+    width: clamp(260px, 40vw, 400px);
+    height: clamp(180px, 25vh, 250px);
+    background: #fbbf24;
+    margin: 0 auto;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+
+  #box:hover {
+    transform: scale(1.05);
+  }
+
+  #paper {
+    position: absolute;
+    top: 65%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(0deg);
+    width: 80%;
+    height: 35%;
+    background: #fff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    color: #111;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: all 0.6s ease;
+  }
+
+  #paper.show {
+    top: -50px;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-5deg);
+  }
+
+  button {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: clamp(14px, 2vw, 20px) clamp(30px, 4vw, 50px);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 600;
+    margin-top: 50px;
+    transition: background 0.3s;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+  }
+
+  button:hover {
+    background: #1d4ed8;
+  }
+
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 18px;
+    top: -20px;
+    opacity: 0.9;
+    border-radius: 3px;
+    animation: fall 2.8s linear forwards;
+    z-index: 10;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  #popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: #16a34a;
+    color: white;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: bold;
+    padding: 40px 60px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    z-index: 20;
+    transition: transform 0.4s ease;
+  }
+
+  #popup.show {
+    transform: translate(-50%, -50%) scale(1);
+    animation: pop 0.5s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  #popup::after {
+    content: "✨";
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    font-size: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    #box {
+      width: 80%;
+      height: 200px;
+    }
+    button {
+      margin-top: 40px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nombre del negocio animado -->
+<div id="negocio">TESORITOS</div>
+
+<h1>🎁 ¡Saca tu premio sorpresa!</h1>
+<div id="box">
+  <div id="paper">Toca para sacar un papel</div>
+</div>
+<button id="drawBtn">🎟️ Sacar un papel</button>
+
+<div id="popup"></div>
+
+<script>
+  let premios = [];
+  premios.push(...Array(10).fill("🎉 ¡Regalía!"));
+  premios.push(...Array(5).fill("💸 10% Descuento"));
+  premios.push(...Array(50).fill("🙏 Gracias por su compra"));
+
+  const button = document.getElementById("drawBtn");
+  const paper = document.getElementById("paper");
+
+  function lanzarConfeti() {
+    for (let i = 0; i < 60; i++) {
+      const confetti = document.createElement("div");
+      confetti.classList.add("confetti");
+      confetti.style.left = Math.random() * window.innerWidth + "px";
+      confetti.style.background = `hsl(${Math.random() * 360}, 90%, 60%)`;
+      confetti.style.animationDuration = 2 + Math.random() * 1.5 + "s";
+      document.body.appendChild(confetti);
+      setTimeout(() => confetti.remove(), 3000);
+    }
+  }
+
+  function mostrarPopup(texto) {
+    const popup = document.getElementById("popup");
+    popup.textContent = texto;
+    popup.classList.add("show");
+    setTimeout(() => popup.classList.remove("show"), 2500);
+  }
+
+  function animarCargando(segundos, callback) {
+    let puntos = 0;
+    paper.textContent = "Cargando";
+    paper.classList.add("show");
+    const intervalo = setInterval(() => {
+      puntos = (puntos + 1) % 4;
+      paper.textContent = "Cargando" + ".".repeat(puntos);
+    }, 500);
+
+    setTimeout(() => {
+      clearInterval(intervalo);
+      callback();
+    }, segundos * 1000);
+  }
+
+  function sacarPremio() {
+    if (premios.length === 0) {
+      paper.textContent = "🎊 Se acabaron los premios 🎊";
+      paper.style.background = "#fde68a";
+      paper.style.color = "#92400e";
+      paper.classList.add("show");
+      return;
+    }
+
+    button.disabled = true;
+    paper.style.background = "#fff";
+    paper.style.color = "#111";
+
+    animarCargando(5, () => {
+      const i = Math.floor(Math.random() * premios.length);
+      const premio = premios.splice(i, 1)[0];
+
+      paper.classList.remove("show");
+      setTimeout(() => {
+        paper.textContent = premio;
+        paper.classList.add("show");
+
+        if (premio.includes("Regalía")) {
+          lanzarConfeti();
+          mostrarPopup("🎉 ¡Felicidades! ¡Ganaste una Regalía! 🎁");
+          paper.style.background = "#dcfce7";
+          paper.style.color = "#166534";
+        } else if (premio.includes("Descuento")) {
+          lanzarConfeti();
+          mostrarPopup("💸 ¡Felicidades! ¡Tienes un 10% de Descuento!");
+          paper.style.background = "#dbeafe";
+          paper.style.color = "#1e3a8a";
+        } else {
+          paper.style.background = "#fff";
+          paper.style.color = "#111";
+        }
+
+        setTimeout(() => {
+          paper.classList.remove("show");
+          setTimeout(() => {
+            paper.textContent = "Toca para sacar un papel";
+            paper.style.background = "#fff";
+            paper.style.color = "#111";
+            button.disabled = false;
+          }, 400);
+        }, 5000);
+      }, 200);
+    });
+  }
+
+  button.addEventListener("click", sacarPremio);
+  document.getElementById("box").addEventListener("click", sacarPremio);
+</script>
+
+</body>
+</html>
